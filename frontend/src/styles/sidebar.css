@@ -1,0 +1,138 @@
+/* ========================================
+   Sidebar Styles
+   ======================================== */
+
+.patient-sidebar,
+.therapist-sidebar,
+.admin-sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: #FFFFFF;
+    border-right: 1px solid #E9ECEF;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding: 1.5rem 0;
+}
+
+/* Logo Section */
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.logo-icon {
+    width: 40px;
+    height: 40px;
+    background: #0066FF;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+}
+
+.logo-icon.therapist-logo {
+    background: #0066FF;
+}
+
+.logo-blue-box {
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.logo-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: #212529;
+}
+
+/* Navigation */
+.sidebar-nav {
+    flex: 1;
+    padding: 0 0.75rem;
+    margin-top: 1rem;
+}
+
+.sidebar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.25rem;
+    border-radius: 8px;
+    color: #6C757D;
+    text-decoration: none;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+    font-weight: 500;
+    position: relative;
+}
+
+.sidebar-nav .nav-link .nav-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar-nav .nav-link .nav-text {
+    flex: 1;
+}
+
+.sidebar-nav .nav-link:hover {
+    background: rgba(0, 102, 255, 0.05);
+    color: #0066FF;
+}
+
+.sidebar-nav .nav-link.active {
+    background: rgba(0, 102, 255, 0.1);
+    color: #0066FF;
+    font-weight: 600;
+}
+
+.sidebar-nav .nav-link.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 70%;
+    background: #0066FF;
+    border-radius: 0 3px 3px 0;
+}
+
+/* Bottom Section */
+.sidebar-bottom {
+    padding: 1.5rem;
+    margin-top: auto;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+    .patient-sidebar,
+    .therapist-sidebar,
+    .admin-sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s;
+    }
+
+    .sidebar-open .patient-sidebar,
+    .sidebar-open .therapist-sidebar,
+    .sidebar-open .admin-sidebar {
+        transform: translateX(0);
+    }
+
+    .dashboard-main {
+        margin-left: 0;
+    }
+}

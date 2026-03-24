@@ -1,0 +1,4 @@
+{
+  "maxFailedAttempts": 3,
+  "lockoutDurationMinutes": 2
+}

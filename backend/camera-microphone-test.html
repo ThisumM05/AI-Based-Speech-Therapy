@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Speech Therapy - Camera & Microphone Test</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+
+      .content {
+        padding: 40px;
+      }
+
+      .controls {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .btn {
+        padding: 15px 30px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+      }
+
+      .btn-danger {
+        background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        color: white;
+      }
+
+      .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(244, 67, 54, 0.3);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .media-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      @media (max-width: 768px) {
+        .media-container {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .video-section,
+      .audio-section {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+        color: #333;
+        font-weight: 600;
+      }
+
+      #videoElement {
+        width: 100%;
+        max-width: 400px;
+        height: 300px;
+        border-radius: 15px;
+        background: #000;
+        object-fit: cover;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .audio-visualizer {
+        width: 100%;
+        max-width: 400px;
+        height: 300px;
+        margin: 0 auto;
+        background: #000;
+        border-radius: 15px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      #audioCanvas {
+        width: 100%;
+        height: 100%;
+        border-radius: 15px;
+      }
+
+      .status {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 10px;
+        font-weight: 600;
+      }
+
+      .status.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .status.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .status.warning {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+      }
+
+      .permissions {
+        background: #e3f2fd;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+      }
+
+      .permissions h3 {
+        color: #1976d2;
+        margin-bottom: 15px;
+        font-size: 1.3rem;
+      }
+
+      .permission-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #bbdefb;
+      }
+
+      .permission-item:last-child {
+        border-bottom: none;
+      }
+
+      .permission-status {
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .permission-granted {
+        background: #c8e6c9;
+        color: #2e7d32;
+      }
+
+      .permission-denied {
+        background: #ffcdd2;
+        color: #c62828;
+      }
+
+      .permission-prompt {
+        background: #fff3e0;
+        color: #ef6c00;
+      }
+
+      .devices {
+        background: #f3e5f5;
+        border-radius: 15px;
+        padding: 25px;
+        margin-top: 30px;
+      }
+
+      .devices h3 {
+        color: #7b1fa2;
+        margin-bottom: 15px;
+        font-size: 1.3rem;
+      }
+
+      .device-list {
+        list-style: none;
+        padding: 0;
+      }
+
+      .device-item {
+        background: white;
+        padding: 12px;
+        margin: 8px 0;
+        border-radius: 8px;
+        border-left: 4px solid #9c27b0;
+        font-size: 0.9rem;
+      }
+
+      .recording-indicator {
+        display: none;
+        background: #ff5722;
+        color: white;
+        padding: 10px;
+        text-align: center;
+        font-weight: 600;
+        animation: pulse 2s infinite;
+      }
+
+      .recording-indicator.active {
+        display: block;
+      }
+
+      @keyframes pulse {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      .volume-meter {
+        width: 100%;
+        height: 20px;
+        background: #e0e0e0;
+        border-radius: 10px;
+        margin: 15px 0;
+        overflow: hidden;
+      }
+
+      .volume-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #4caf50, #ffc107, #ff5722);
+        border-radius: 10px;
+        transition: width 0.1s ease;
+        width: 0%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🎤📹 Speech Therapy Media Test</h1>
+        <p>Camera & Microphone Permission and Access Testing</p>
+      </div>
+
+      <div class="content">
+        <div class="controls">
+          <button id="requestPermissions" class="btn btn-primary">
+            🔐 Request Permissions
+          </button>
+          <button id="startMedia" class="btn btn-primary" disabled>
+            ▶️ Start Camera & Mic
+          </button>
+          <button id="stopMedia" class="btn btn-danger" disabled>
+            ⏹️ Stop Media
+          </button>
+          <button id="refreshDevices" class="btn btn-primary">
+            🔄 Refresh Devices
+          </button>
+        </div>
+
+        <div class="recording-indicator" id="recordingIndicator">
+          🔴 LIVE - Camera and Microphone Active
+        </div>
+
+        <div class="permissions" id="permissionsStatus">
+          <h3>📋 Permissions Status</h3>
+          <div class="permission-item">
+            <span>Camera Permission:</span>
+            <span
+              class="permission-status permission-prompt"
+              id="cameraPermission"
+              >Not Requested</span
+            >
+          </div>
+          <div class="permission-item">
+            <span>Microphone Permission:</span>
+            <span
+              class="permission-status permission-prompt"
+              id="microphonePermission"
+              >Not Requested</span
+            >
+          </div>
+        </div>
+
+        <div class="media-container">
+          <div class="video-section">
+            <h3 class="section-title">📹 Camera Feed</h3>
+            <video id="videoElement" autoplay muted playsinline></video>
+            <div class="status" id="videoStatus">
+              Click "Request Permissions" to start
+            </div>
+          </div>
+
+          <div class="audio-section">
+            <h3 class="section-title">🎤 Audio Visualizer</h3>
+            <div class="audio-visualizer">
+              <canvas id="audioCanvas"></canvas>
+            </div>
+            <div class="volume-meter">
+              <div class="volume-bar" id="volumeBar"></div>
+            </div>
+            <div class="status" id="audioStatus">
+              Click "Request Permissions" to start
+            </div>
+          </div>
+        </div>
+
+        <div class="devices">
+          <h3>🔌 Available Devices</h3>
+          <div>
+            <h4>📹 Video Devices:</h4>
+            <ul class="device-list" id="videoDevices">
+              <li class="device-item">No devices detected yet</li>
+            </ul>
+            <h4>🎤 Audio Input Devices:</h4>
+            <ul class="device-list" id="audioDevices">
+              <li class="device-item">No devices detected yet</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      class MediaTestApp {
+        constructor() {
+          this.stream = null;
+          this.audioContext = null;
+          this.analyser = null;
+          this.volumeData = null;
+          this.animationId = null;
+          this.isRecording = false;
+
+          this.initializeElements();
+          this.bindEvents();
+          this.checkInitialPermissions();
+        }
+
+        initializeElements() {
+          this.elements = {
+            requestPermissions: document.getElementById("requestPermissions"),
+            startMedia: document.getElementById("startMedia"),
+            stopMedia: document.getElementById("stopMedia"),
+            refreshDevices: document.getElementById("refreshDevices"),
+            videoElement: document.getElementById("videoElement"),
+            audioCanvas: document.getElementById("audioCanvas"),
+            videoStatus: document.getElementById("videoStatus"),
+            audioStatus: document.getElementById("audioStatus"),
+            cameraPermission: document.getElementById("cameraPermission"),
+            microphonePermission: document.getElementById(
+              "microphonePermission",
+            ),
+            recordingIndicator: document.getElementById("recordingIndicator"),
+            volumeBar: document.getElementById("volumeBar"),
+            videoDevices: document.getElementById("videoDevices"),
+            audioDevices: document.getElementById("audioDevices"),
+          };
+
+          this.canvas = this.elements.audioCanvas;
+          this.canvasCtx = this.canvas.getContext("2d");
+          this.resizeCanvas();
+        }
+
+        bindEvents() {
+          this.elements.requestPermissions.addEventListener("click", () =>
+            this.requestPermissions(),
+          );
+          this.elements.startMedia.addEventListener("click", () =>
+            this.startMedia(),
+          );
+          this.elements.stopMedia.addEventListener("click", () =>
+            this.stopMedia(),
+          );
+          this.elements.refreshDevices.addEventListener("click", () =>
+            this.enumerateDevices(),
+          );
+          window.addEventListener("resize", () => this.resizeCanvas());
+        }
+
+        resizeCanvas() {
+          const rect = this.canvas.getBoundingClientRect();
+          this.canvas.width = rect.width * window.devicePixelRatio;
+          this.canvas.height = rect.height * window.devicePixelRatio;
+          this.canvasCtx.scale(
+            window.devicePixelRatio,
+            window.devicePixelRatio,
+          );
+        }
+
+        async checkInitialPermissions() {
+          try {
+            const cameraPermission = await navigator.permissions.query({
+              name: "camera",
+            });
+            const microphonePermission = await navigator.permissions.query({
+              name: "microphone",
+            });
+
+            this.updatePermissionStatus("camera", cameraPermission.state);
+            this.updatePermissionStatus(
+              "microphone",
+              microphonePermission.state,
+            );
+
+            // Listen for permission changes
+            cameraPermission.onchange = () =>
+              this.updatePermissionStatus("camera", cameraPermission.state);
+            microphonePermission.onchange = () =>
+              this.updatePermissionStatus(
+                "microphone",
+                microphonePermission.state,
+              );
+
+            await this.enumerateDevices();
+          } catch (error) {
+            console.log("Permissions API not supported:", error);
+            this.setStatus(
+              "audioStatus",
+              "Permissions API not fully supported in this browser",
+              "warning",
+            );
+          }
+        }
+
+        updatePermissionStatus(type, state) {
+          const element = this.elements[`${type}Permission`];
+          element.className = `permission-status permission-${state === "granted" ? "granted" : state === "denied" ? "denied" : "prompt"}`;
+          element.textContent = state.charAt(0).toUpperCase() + state.slice(1);
+
+          if (state === "granted") {
+            this.elements.startMedia.disabled = false;
+          }
+        }
+
+        async requestPermissions() {
+          this.setStatus(
+            "videoStatus",
+            "Requesting camera permission...",
+            "warning",
+          );
+          this.setStatus(
+            "audioStatus",
+            "Requesting microphone permission...",
+            "warning",
+          );
+
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: true,
+            });
+
+            // Stop the test stream immediately
+            stream.getTracks().forEach((track) => track.stop());
+
+            this.setStatus(
+              "videoStatus",
+              '✅ Camera permission granted! Click "Start Camera & Mic" to begin.',
+              "success",
+            );
+            this.setStatus(
+              "audioStatus",
+              '✅ Microphone permission granted! Click "Start Camera & Mic" to begin.',
+              "success",
+            );
+
+            this.elements.startMedia.disabled = false;
+            await this.enumerateDevices();
+          } catch (error) {
+            console.error("Permission denied:", error);
+            this.handleMediaError(error);
+          }
+        }
+
+        async startMedia() {
+          try {
+            this.setStatus("videoStatus", "Starting camera...", "warning");
+            this.setStatus("audioStatus", "Starting microphone...", "warning");
+
+            this.stream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+                facingMode: "user",
+              },
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+              },
+            });
+
+            // Setup video
+            this.elements.videoElement.srcObject = this.stream;
+            this.setStatus("videoStatus", "✅ Camera is active", "success");
+
+            // Setup audio analysis
+            this.setupAudioAnalysis();
+            this.setStatus("audioStatus", "✅ Microphone is active", "success");
+
+            // Update UI
+            this.elements.startMedia.disabled = true;
+            this.elements.stopMedia.disabled = false;
+            this.elements.recordingIndicator.classList.add("active");
+            this.isRecording = true;
+
+            this.startVisualization();
+          } catch (error) {
+            console.error("Error starting media:", error);
+            this.handleMediaError(error);
+          }
+        }
+
+        setupAudioAnalysis() {
+          this.audioContext = new (
+            window.AudioContext || window.webkitAudioContext
+          )();
+          const source = this.audioContext.createMediaStreamSource(this.stream);
+          this.analyser = this.audioContext.createAnalyser();
+
+          this.analyser.fftSize = 256;
+          this.analyser.smoothingTimeConstant = 0.8;
+
+          source.connect(this.analyser);
+          this.volumeData = new Uint8Array(this.analyser.frequencyBinCount);
+        }
+
+        startVisualization() {
+          const visualize = () => {
+            if (!this.isRecording) return;
+
+            this.analyser.getByteFrequencyData(this.volumeData);
+
+            // Calculate volume level
+            const average =
+              this.volumeData.reduce((a, b) => a + b) / this.volumeData.length;
+            const volumePercent = (average / 255) * 100;
+            this.elements.volumeBar.style.width = `${volumePercent}%`;
+
+            // Draw frequency visualization
+            this.drawVisualization();
+
+            this.animationId = requestAnimationFrame(visualize);
+          };
+          visualize();
+        }
+
+        drawVisualization() {
+          const canvas = this.canvas;
+          const canvasCtx = this.canvasCtx;
+          const rect = canvas.getBoundingClientRect();
+          const width = rect.width;
+          const height = rect.height;
+
+          canvasCtx.clearRect(0, 0, width, height);
+
+          const barWidth = (width / this.volumeData.length) * 2.5;
+          let barHeight;
+          let x = 0;
+
+          for (let i = 0; i < this.volumeData.length; i++) {
+            barHeight = (this.volumeData[i] / 255) * height;
+
+            const gradient = canvasCtx.createLinearGradient(
+              0,
+              height - barHeight,
+              0,
+              height,
+            );
+            gradient.addColorStop(0, "#4CAF50");
+            gradient.addColorStop(0.5, "#FFC107");
+            gradient.addColorStop(1, "#FF5722");
+
+            canvasCtx.fillStyle = gradient;
+            canvasCtx.fillRect(x, height - barHeight, barWidth, barHeight);
+
+            x += barWidth + 1;
+          }
+        }
+
+        stopMedia() {
+          if (this.stream) {
+            this.stream.getTracks().forEach((track) => track.stop());
+            this.stream = null;
+          }
+
+          if (this.audioContext) {
+            this.audioContext.close();
+            this.audioContext = null;
+          }
+
+          if (this.animationId) {
+            cancelAnimationFrame(this.animationId);
+            this.animationId = null;
+          }
+
+          this.elements.videoElement.srcObject = null;
+          this.canvasCtx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          this.elements.volumeBar.style.width = "0%";
+
+          this.setStatus("videoStatus", "Camera stopped", "warning");
+          this.setStatus("audioStatus", "Microphone stopped", "warning");
+
+          this.elements.startMedia.disabled = false;
+          this.elements.stopMedia.disabled = true;
+          this.elements.recordingIndicator.classList.remove("active");
+          this.isRecording = false;
+        }
+
+        async enumerateDevices() {
+          try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+
+            const videoDevices = devices.filter(
+              (device) => device.kind === "videoinput",
+            );
+            const audioDevices = devices.filter(
+              (device) => device.kind === "audioinput",
+            );
+
+            this.displayDevices(this.elements.videoDevices, videoDevices);
+            this.displayDevices(this.elements.audioDevices, audioDevices);
+          } catch (error) {
+            console.error("Error enumerating devices:", error);
+          }
+        }
+
+        displayDevices(container, devices) {
+          container.innerHTML = "";
+          if (devices.length === 0) {
+            container.innerHTML =
+              '<li class="device-item">No devices found</li>';
+            return;
+          }
+
+          devices.forEach((device, index) => {
+            const li = document.createElement("li");
+            li.className = "device-item";
+            li.textContent = `${index + 1}. ${device.label || `Device ${device.deviceId.substring(0, 8)}...`}`;
+            container.appendChild(li);
+          });
+        }
+
+        handleMediaError(error) {
+          let errorMessage = "Unknown error occurred";
+
+          switch (error.name) {
+            case "NotAllowedError":
+            case "PermissionDeniedError":
+              errorMessage =
+                "❌ Permission denied. Please allow camera and microphone access.";
+              break;
+            case "NotFoundError":
+            case "DevicesNotFoundError":
+              errorMessage = "❌ No camera or microphone found on this device.";
+              break;
+            case "NotReadableError":
+            case "TrackStartError":
+              errorMessage =
+                "❌ Camera or microphone is already in use by another application.";
+              break;
+            case "OverconstrainedError":
+            case "ConstraintNotSatisfiedError":
+              errorMessage =
+                "❌ Camera or microphone does not support the requested settings.";
+              break;
+            case "NotSupportedError":
+              errorMessage =
+                "❌ Camera and microphone are not supported in this browser.";
+              break;
+            default:
+              errorMessage = `❌ Error: ${error.message}`;
+          }
+
+          this.setStatus("videoStatus", errorMessage, "error");
+          this.setStatus("audioStatus", errorMessage, "error");
+        }
+
+        setStatus(elementId, message, type) {
+          const element = this.elements[elementId];
+          element.textContent = message;
+          element.className = `status ${type}`;
+        }
+      }
+
+      // Initialize the app when the page loads
+      document.addEventListener("DOMContentLoaded", () => {
+        new MediaTestApp();
+      });
+
+      // Handle page visibility changes
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && window.mediaApp && window.mediaApp.isRecording) {
+          console.log("Page hidden, media will continue running");
+        }
+      });
+    </script>
+  </body>
+</html>

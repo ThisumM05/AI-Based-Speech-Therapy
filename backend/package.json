@@ -1,0 +1,83 @@
+{
+  "name": "secure-speech-therapy-backend",
+  "version": "1.0.0",
+  "description": "Production-ready backend for Secure AI-Based Speech Therapy Web Application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:secure": "node secure-server.js",
+    "dev": "nodemon server.js",
+    "dev:secure": "nodemon secure-server.js",
+    "ssl:generate": "powershell -ExecutionPolicy Bypass -File generate-ssl.ps1",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:db": "node database/test-connection.js",
+    "test:auth": "node test-auth.js",
+    "test:rbac": "node test-rbac.js",
+    "test:media": "node media-test-server.js",
+    "serve:media": "node media-test-server.js",
+    "db:setup": "node db-scripts/setup-database.js",
+    "db:migrate": "node database/migrate.js",
+    "db:seed": "node db-scripts/seedDatabase.js",
+    "db:seed:yes": "node db-scripts/seedDatabase.js --yes",
+    "db:add-faces": "node add-facial-images.js",
+    "ai:setup": "python -m pip install -r python/requirements.txt",
+    "ai:setup:windows": "powershell -Command \"python -m pip install -r python/requirements.txt\"",
+    "ai:test": "python python/extract_audio_features.py python/test_audio.wav"
+  },
+  "keywords": [
+    "speech-therapy",
+    "healthcare",
+    "ai",
+    "secure",
+    "backend",
+    "express",
+    "mariadb"
+  ],
+  "author": "Speech Therapy Development Team",
+  "license": "ISC",
+  "dependencies": {
+    "@tensorflow/tfjs": "^4.10.0",
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "crypto": "^1.0.1",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-validator": "^7.3.1",
+    "ffmpeg-static": "^5.2.0",
+    "fluent-ffmpeg": "^2.1.2",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mariadb": "^3.2.2",
+    "multer": "^2.0.2",
+    "sequelize": "^6.35.1"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.3.0",
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.1",
+    "supertest": "^6.3.4"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFilesAfterEnv": [
+      "<rootDir>/tests/setup.js"
+    ],
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ],
+    "coverageDirectory": "coverage",
+    "collectCoverageFrom": [
+      "**/*.js",
+      "!node_modules/**",
+      "!coverage/**",
+      "!tests/**",
+      "!jest.config.js"
+    ],
+    "testTimeout": 30000
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
